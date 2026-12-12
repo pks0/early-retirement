@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Safe withdrawal rate calculator (₹)</title>
+<meta name="claude:search" content="A retirement calculator in Indian rupees. Move sliders for corpus, current age, end age, inflation and return to see the sustainable first-year withdrawal rate and monthly amount, plus a year slider to check the monthly amount in any later year as it rises with inflation. Similar to a safe withdrawal rate or 4 percent rule calculator for early retirement (FIRE).">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0f6b73">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Withdrawal">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--bg:#f2f5f7;--card:#fff;--ink:#14272e;--mute:#5b6e76;--line:#d6dfe3;--accent:#0f6b73;--accent2:#b45f06;--track:#cfdadf;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1a1e;--card:#172429;--ink:#e6eef1;--mute:#93a7af;--line:#2a3b42;--accent:#4fc3cc;--accent2:#f0a14a;--track:#2f4249;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1a1e;--card:#172429;--ink:#e6eef1;--mute:#93a7af;--line:#2a3b42;--accent:#4fc3cc;--accent2:#f0a14a;--track:#2f4249;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:560px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:1.25rem;margin:0 0 4px;font-weight:600}
+.sub{color:var(--mute);font-size:.9rem;margin:0 0 16px}
+.result{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:16px}
+.rate{font-size:3rem;font-weight:600;line-height:1;color:var(--accent);letter-spacing:-.02em}
+.rate small{font-size:1.1rem;font-weight:500;color:var(--mute);margin-left:6px;letter-spacing:0}
+.monthly{margin-top:12px;font-size:1.5rem;font-weight:600}
+.monthly span{display:block;font-size:.85rem;font-weight:400;color:var(--mute)}
+.yr{margin-top:12px}
+dl{display:grid;grid-template-columns:1fr auto;gap:6px 12px;margin:14px 0 0;padding-top:12px;border-top:1px solid var(--line);font-size:.9rem}
+dt{color:var(--mute)}dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
+.inputs{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px 16px}
+.row{padding:12px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
+label{font-size:.95rem}
+output{font-weight:600;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;height:28px;margin:0;accent-color:var(--accent);background:transparent}
+.note{color:var(--mute);font-size:.82rem;margin-top:14px}
+.warn{color:var(--accent2);font-size:.85rem;margin-top:8px;min-height:1.2em}
+</style>
+</head>
+<body>
+<main>
+<h1>Safe withdrawal rate</h1>
+<p class="sub">Largest first-year withdrawal that lasts to your end age, rising with inflation.</p>
+<noscript><p class="warn">JavaScript is off or blocked in this viewer, so the sliders can’t update the numbers. Open this file in a web browser such as Safari or Chrome.</p></noscript>
+
+<section class="result" aria-live="polite">
+<div class="rate"><span id="rate">2.96%</span><small>first-year rate</small></div>
+<div class="monthly"><span id="mlabel">Monthly in year 1</span><b id="monthly">₹3,20,395 (₹3.20 lakh)</b></div>
+<div class="yr"><div class="top"><label for="yr">Check any year</label><output id="o_yr">Year 1 (age 43)</output></div>
+<input type="range" id="yr" min="1" max="42" step="1" value="1"></div>
+<dl>
+<dt id="alabel">Yearly in year 1</dt><dd id="annual">₹38.45 lakh</dd>
+<dt>Corpus left at start of that year</dt><dd id="left">₹13.00 crore</dd>
+<dt>Real return (after inflation)</dt><dd id="real">0.94%</dd>
+<dt>Years to fund</dt><dd id="years">42 (43 to 85)</dd>
+<dt>Monthly in final year (inflated)</dt><dd id="final">₹34,93,226</dd>
+</dl>
+<div class="warn" id="warn"></div>
+</section>
+
+<section class="inputs">
+<div class="row"><div class="top"><label for="corpus">Investable corpus</label><output id="o_corpus">₹13 crore</output></div>
+<input type="range" id="corpus" min="1" max="50" step="0.25" value="13"></div>
+<div class="row"><div class="top"><label for="age">Retirement age</label><output id="o_age">43 years</output></div>
+<input type="range" id="age" min="30" max="65" step="1" value="43"></div>
+<div class="row"><div class="top"><label for="end">Plan until age</label><output id="o_end">85 years</output></div>
+<input type="range" id="end" min="60" max="100" step="1" value="85"></div>
+<div class="row"><div class="top"><label for="inf">Inflation</label><output id="o_inf">6.0%</output></div>
+<input type="range" id="inf" min="2" max="10" step="0.1" value="6"></div>
+<div class="row"><div class="top"><label for="ret">Annual return</label><output id="o_ret">7.0%</output></div>
+<input type="range" id="ret" min="3" max="14" step="0.1" value="7"></div>
+</section>
+
+<p class="note">Model: withdrawals are taken at the start of each month, the amount rises once a year with inflation, and the corpus earns the annual return (compounded monthly) until it reaches zero at the end age. Taxes, fees, and market ups and downs are not included, so treat this as a ceiling and keep a cushion.</p>
+</main>
+<script>
+(function(){
+var $=function(id){return document.getElementById(id)};
+function inr(n){return "₹"+Math.round(n).toLocaleString("en-IN")}
+function big(n){
+  if(n>=1e7)return "₹"+(n/1e7).toFixed(2)+" crore";
+  if(n>=1e5)return "₹"+(n/1e5).toFixed(2)+" lakh";
+  return inr(n);
+}
+function endBal(W,C,N,g,r){
+  var rm=Math.pow(1+r,1/12)-1,b=C;
+  for(var y=0;y<N;y++){
+    var m=W*Math.pow(1+g,y)/12;
+    for(var k=0;k<12;k++){b=(b-m)*(1+rm);}
+  }
+  return b;
+}
+function solve(C,N,g,r){
+  var lo=0,hi=C;
+  for(var i=0;i<60;i++){
+    var mid=(lo+hi)/2;
+    if(endBal(mid,C,N,g,r)>=0)lo=mid;else hi=mid;
+  }
+  return lo;
+}
+function update(){
+  var C=parseFloat($("corpus").value)*1e7,
+      a=parseInt($("age").value,10),
+      e=parseInt($("end").value,10),
+      g=parseFloat($("inf").value)/100,
+      r=parseFloat($("ret").value)/100;
+  $("o_corpus").textContent="₹"+parseFloat($("corpus").value).toFixed(2).replace(/\.?0+$/,"")+" crore";
+  $("o_age").textContent=a+" years";
+  $("o_end").textContent=e+" years";
+  $("o_inf").textContent=(g*100).toFixed(1)+"%";
+  $("o_ret").textContent=(r*100).toFixed(1)+"%";
+  var N=e-a;
+  if(N<1){
+    $("warn").textContent="Plan-until age must be above retirement age.";
+    ["rate","monthly","annual","left","real","years","final"].forEach(function(k){$(k).textContent="–"});
+    return;
+  }
+  var W=solve(C,N,g,r);
+  $("rate").textContent=(W/C*100).toFixed(2)+"%";
+  var ys=$("yr");ys.max=N;if(parseInt(ys.value,10)>N)ys.value=N;
+  var y=parseInt(ys.value,10),m=W/12*Math.pow(1+g,y-1);
+  $("o_yr").textContent="Year "+y+" (age "+(a+y-1)+")";
+  $("mlabel").textContent="Monthly in year "+y;
+  $("alabel").textContent="Yearly in year "+y;
+  $("monthly").textContent=inr(m)+" ("+big(m)+")";
+  $("left").textContent=big(endBal(W,C,y-1,g,r));
+  $("annual").textContent=big(m*12);
+  $("real").textContent=(((1+r)/(1+g)-1)*100).toFixed(2)+"%";
+  $("years").textContent=N+" ("+a+" to "+e+")";
+  $("final").textContent=inr(W/12*Math.pow(1+g,N-1));
+  $("warn").textContent=r<=g?"Return is at or below inflation, so the rate here is just the corpus spread over the years.":"";
+}
+["corpus","age","end","inf","ret","yr"].forEach(function(id){$(id).addEventListener("input",update)});
+update();
+})();
+</script>
+<script>
+if("serviceWorker" in navigator && location.protocol.indexOf("http")===0){
+  window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){});});
+}
+</script>
+</body>
+</html>
